@@ -16,6 +16,7 @@ Enter these in **Vercel > your project > Settings > Environment Variables**. Nev
 | `GEMINI_API_KEY` | Google AI Studio > API keys | For AI drafting |
 | `CLERK_JWT_KEY` | Clerk > API keys > JWT public key | Optional. Checks sign-ins without a network call |
 | `GEMINI_MODEL` | Default `gemini-3.5-flash-lite` | Optional |
+| `GEMINI_FALLBACK_MODEL` | Default `gemini-3.8-flash`. Used when the primary model returns 500, 503 or 404 | Optional |
 | `AI_DAILY_LIMIT` | AI drafts per user per day. Default `20` | Optional |
 | `LOG_LEVEL` | Default `info` | Optional |
 
@@ -101,7 +102,7 @@ Then in the browser:
 | `/api/ready` is 503 | Wrong `MONGODB_URI`, or Atlas > Network Access |
 | `/api/health` is 500 | A required variable is missing. Vercel > Logs names it |
 | "Setup needed" on the page | `VITE_CLERK_PUBLISHABLE_KEY` was missing when the site was built. Add it and redeploy |
-| AI says it isn't responding | Check the key and `GEMINI_MODEL`. Google retires models; the log line `ai provider failed` has the status |
+| AI says it isn't responding | Check the key, `GEMINI_MODEL` and `GEMINI_FALLBACK_MODEL`. Google retires models; the log lines `ai model fallback` and `ai provider failed` have the status |
 
 Every error includes a `requestId`. Search for it in Vercel > Logs.
 

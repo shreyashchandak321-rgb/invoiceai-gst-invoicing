@@ -10,6 +10,7 @@ const schema = z.object({
   APP_ORIGIN: optional,
   GEMINI_API_KEY: optional,
   GEMINI_MODEL: z.preprocess((v) => v || undefined, z.string().default("gemini-3.5-flash-lite")),
+  GEMINI_FALLBACK_MODEL: z.preprocess((v) => v || undefined, z.string().default("gemini-3.8-flash")),
   AI_DAILY_LIMIT: z.preprocess((v) => v || undefined, z.coerce.number().int().min(0).default(20)),
   CRON_SECRET: optional,
   LOG_LEVEL: z.preprocess((v) => v || undefined, z.string().default("info")),

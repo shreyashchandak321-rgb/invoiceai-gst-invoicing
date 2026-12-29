@@ -1,5 +1,6 @@
+import { ApiError } from "@google/genai";
 import { describe, expect, it, vi } from "vitest";
-import { amountsIn, draftFromNote, toDraft, type ModelOutput } from "../../backend/services/ai.js";
+import { amountsIn, draftFromNote, fallbackModel, generateWithFallback, toDraft, type ModelOutput } from "../../backend/services/ai.js";
 
 const reply = (over: Partial<ModelOutput> = {}) =>
   JSON.stringify({
@@ -43,5 +44,50 @@ describe("AI guardrails", () => {
     const generate = vi.fn().mockRejectedValue(new Error("key AIza-secret rejected for project 123"));
     await expect(draftFromNote(generate, "Bill Acme 45k", defaults)).rejects.toThrow("The AI service isn't responding");
     expect(generate).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("AI model fallback", () => {
+  const providerError = (status: number) => new ApiError({ message: `provider ${status}`, status });
+
+  it.each([503, 500, 404])("falls back to the secondary model on provider %s", async (status) => {
+    const call = vi.fn(async (model: string) => {
+      if (model === "gemini-3.5-flash-lite") throw providerError(status);
+      return reply();
+    });
+    await expect(generateWithFallback(call, "gemini-3.5-flash-lite", undefined)).resolves.toBe(reply());
+    expect(call.mock.calls.map(([model]) => model)).toEqual(["gemini-3.5-flash-lite", "gemini-3.8-flash"]);
+  });
+
+  it("uses the configured fallback model", async () => {
+    const call = vi.fn(async (model: string) => {
+      if (model === "primary") throw providerError(503);
+      return "ok";
+    });
+    await expect(generateWithFallback(call, "primary", "custom-fallback")).resolves.toBe("ok");
+    expect(call).toHaveBeenLastCalledWith("custom-fallback");
+  });
+
+  it("never falls back to the same model", () => {
+    expect(fallbackModel("gemini-3.8-flash", "gemini-3.8-flash")).toBe("gemini-3.1-flash-lite");
+    expect(fallbackModel("gemini-3.1-flash-lite", "gemini-3.1-flash-lite")).toBe("gemini-3.8-flash");
+    expect(fallbackModel("gemini-3.5-flash-lite", undefined)).toBe("gemini-3.8-flash");
+  });
+
+  it.each([400, 401, 403, 429])("doesn't fall back on provider %s", async (status) => {
+    const call = vi.fn(async () => {
+      throw providerError(status);
+    });
+    await expect(generateWithFallback(call, "gemini-3.5-flash-lite", undefined)).rejects.toThrow(`provider ${status}`);
+    expect(call).toHaveBeenCalledTimes(1);
+  });
+
+  it("surfaces the error when the fallback model also fails", async () => {
+    const call = vi.fn(async () => {
+      throw providerError(503);
+    });
+    const generate = () => generateWithFallback(call, "gemini-3.5-flash-lite", undefined);
+    await expect(draftFromNote(generate, "Bill Acme 45k", defaults)).rejects.toThrow("The AI service isn't responding");
+    expect(call).toHaveBeenCalledTimes(2);
   });
 });
