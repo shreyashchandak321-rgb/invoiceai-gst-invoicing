@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Mukta", system-ui, sans-serif;
+  /* The cloth-bound red ledger (bahi-khata) Indian shops keep accounts in. */
+  --color-ledger: #6d1a26;
+  --color-ledger-dark: #541019;
+  --color-ink: #1e2127;
+  --color-muted: #5c626d;
+  --color-rule: #dcddd9;
+  --color-page: #f5f5f3;
+}
+
+@layer base {
+  html { color: var(--color-ink); background: var(--color-page); }
+  body { font-size: 16px; line-height: 1.5; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-ledger); outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
+
+@page { size: A4; margin: 12mm; }
+@media print {
+  html { background: #fff; }
+  .no-print { display: none !important; }
+  .paper { border: 0 !important; padding: 0 !important; }
+  tr, .keep { break-inside: avoid; }
+}
