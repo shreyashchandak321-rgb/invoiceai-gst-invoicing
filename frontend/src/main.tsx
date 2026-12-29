@@ -1,3 +1,4 @@
+import "@fontsource-variable/inter";
 import "@fontsource/mukta/latin-400.css";
 import "@fontsource/mukta/latin-500.css";
 import "@fontsource/mukta/latin-700.css";
@@ -28,6 +29,10 @@ function Root() {
       signInUrl="/sign-in"
       signUpUrl="/sign-up"
       afterSignOutUrl="/sign-in"
+      appearance={{
+        variables: { colorPrimary: "#635bff", borderRadius: "0.375rem", fontFamily: '"Inter Variable", "Mukta", system-ui, sans-serif' },
+        elements: { card: { boxShadow: "0 12px 28px rgb(10 37 64 / 0.12), 0 2px 6px rgb(10 37 64 / 0.08)", border: "1px solid #e3e8ee" }, formButtonPrimary: { backgroundColor: "#635bff", fontWeight: 600 } },
+      }}
     >
       <QueryClientProvider client={queries}>
         <App />

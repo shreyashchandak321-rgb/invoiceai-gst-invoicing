@@ -1,21 +1,64 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Mukta", system-ui, sans-serif;
-  /* The cloth-bound red ledger (bahi-khata) Indian shops keep accounts in. */
-  --color-ledger: #6d1a26;
-  --color-ledger-dark: #541019;
-  --color-ink: #1e2127;
-  --color-muted: #5c626d;
-  --color-rule: #dcddd9;
-  --color-page: #f5f5f3;
+  --font-sans: "Inter Variable", "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Stripe-style theme (Claude design system, 30 Dec 2026). Legacy token
+     names kept so existing classes restyle in place. */
+  --color-ledger: #635bff;
+  --color-ledger-dark: #5148e5;
+  --color-brand: #635bff;
+  --color-brand-hover: #5148e5;
+  --color-brand-active: #4038c7;
+  --color-brand-ink: #4b42d6;
+  --color-brand-soft: #f1f0ff;
+  --color-brand-line: #cfccff;
+  --color-ink: #0a2540;
+  --color-body: #425466;
+  --color-muted: #697386;
+  --color-rule: #e3e8ee;
+  --color-field: #c0c8d2;
+  --color-page: #f6f9fc;
+  --color-navy: #0a2540;
+  --color-navy-raised: #143456;
+  --color-navy-rule: #26476b;
+  --color-navy-text: #adbdcc;
+  --color-cyan: #00d4ff;
+  --color-pink: #ff80b5;
+  --color-saffron: #ffb45c;
+  --color-paid: #0e6245;
+  --color-paid-soft: #cbf4c9;
+  --color-info: #3d4eac;
+  --color-info-soft: #d6ecff;
+  --color-warn: #983705;
+  --color-warn-soft: #f8e5b9;
+  --color-late: #a41c4e;
+  --color-late-soft: #fde2dd;
+  --color-neutral-pill: #4f566b;
+  --color-danger: #df1b41;
+  --color-danger-hover: #b8143a;
+  --color-whatsapp: #25d366;
+  --color-whatsapp-hover: #1fbd5a;
+  --shadow-control: 0 1px 2px rgb(10 37 64 / 0.06), inset 0 -1px 0 rgb(10 37 64 / 0.06);
+  --shadow-card: 0 1px 3px rgb(10 37 64 / 0.03), 0 4px 12px rgb(10 37 64 / 0.04);
+  --shadow-float: 0 12px 28px rgb(10 37 64 / 0.25), 0 2px 6px rgb(10 37 64 / 0.12);
+  --shadow-hero: 0 30px 60px -12px rgb(50 50 93 / 0.25), 0 18px 36px -18px rgb(0 0 0 / 0.3);
 }
 
 @layer base {
-  html { color: var(--color-ink); background: var(--color-page); }
-  body { font-size: 16px; line-height: 1.5; }
+  html { color: var(--color-body); background: var(--color-page); }
+  body { font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { color: var(--color-ink); letter-spacing: -0.01em; }
   button:not(:disabled), select, summary { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--color-ledger); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  ::selection { background: var(--color-brand-soft); }
+}
+
+.stripe-gradient {
+  background:
+    radial-gradient(60% 90% at 85% 0%, rgb(0 212 255 / 0.55), transparent 60%),
+    radial-gradient(50% 80% at 55% 10%, rgb(255 128 181 / 0.45), transparent 60%),
+    radial-gradient(45% 70% at 20% 0%, rgb(255 180 92 / 0.5), transparent 60%),
+    linear-gradient(180deg, #f6f9fc 0%, #ffffff 70%);
 }
 
 @media (prefers-reduced-motion: reduce) {

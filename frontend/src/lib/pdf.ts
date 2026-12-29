@@ -62,7 +62,7 @@ export async function downloadPdf(i: PublicInvoiceDto): Promise<void> {
     doc.addImage(data, x, y, w * k, h * k);
   };
 
-  doc.setFillColor("#6d1a26");
+  doc.setFillColor("#635bff");
   doc.rect(0, 0, width, 4, "F");
   let left = M + 5;
   if (i.assets.logo) { picture(i.assets.logo, M, 9, 45, 16); left = 31; }

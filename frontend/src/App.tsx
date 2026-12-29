@@ -16,9 +16,9 @@ const PublicInvoice = lazy(() => import("./pages/PublicInvoice"));
 function AuthPage({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <div className="flex flex-col justify-center bg-ledger px-8 py-10 text-white lg:px-16">
-        <p className="mb-6 text-xl font-bold">InvoiceAI</p>
-        <h1 className="max-w-md text-4xl leading-tight font-bold">Write a line. Send a GST invoice. Get paid on UPI.</h1>
+      <div className="stripe-gradient flex flex-col justify-center px-8 py-10 lg:px-16">
+        <p className="mb-6 text-xl font-semibold tracking-tight text-ink">InvoiceAI</p>
+        <h1 className="max-w-md text-[40px] leading-[1.12] font-light tracking-tight text-ink">Write a line. Send a GST invoice. Get paid on UPI.</h1>
       </div>
       <div className="flex items-center justify-center p-6">{children}</div>
     </div>
@@ -29,7 +29,7 @@ function NotFound() {
   return (
     <div className="py-16 text-center">
       <h1 className="text-2xl font-bold">Page not found</h1>
-      <Link to="/" className="mt-3 inline-block underline">Go to overview</Link>
+      <Link to="/" className="mt-3 inline-block font-semibold text-brand-ink hover:underline">Go to overview</Link>
     </div>
   );
 }

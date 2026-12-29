@@ -27,14 +27,14 @@ export default function Shell() {
   return (
     <div className="min-h-dvh lg:flex">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-white focus:p-3">Skip to content</a>
-      <header className="no-print bg-ledger text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-56 lg:shrink-0 lg:flex-col">
+      <header className="no-print bg-navy text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-60 lg:shrink-0 lg:flex-col">
         <div className="flex items-center justify-between px-4 py-3 lg:py-6">
-          <Link to="/" className="text-xl font-bold">InvoiceAI</Link>
+          <Link to="/" className="text-xl font-semibold tracking-tight">InvoiceAI</Link>
           <div className="lg:hidden"><UserButton /></div>
         </div>
         <nav aria-label="Main" className="flex overflow-x-auto lg:flex-1 lg:flex-col lg:gap-1 lg:px-2">
           {nav.map(({ to, label, labelHi, icon: Icon }) => (
-            <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `flex min-h-11 shrink-0 items-center gap-3 px-4 py-2 focus-visible:outline-white lg:rounded-md ${isActive ? "bg-ledger-dark font-bold" : "text-white/85 hover:bg-white/10"}`}>
+            <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => `flex min-h-11 shrink-0 items-center gap-3 px-4 py-2 focus-visible:outline-white lg:rounded-md ${isActive ? "bg-navy-raised font-semibold text-white" : "text-navy-text hover:bg-white/5 hover:text-white"}`}>
               <Icon size={18} aria-hidden /> {lang === "hi" ? labelHi : label}
             </NavLink>
           ))}
@@ -48,7 +48,7 @@ export default function Shell() {
         {!online && <p role="status" className="no-print bg-amber-100 px-4 py-2 text-center">You're offline. You can look around, but nothing will save until you reconnect.</p>}
         <main id="main" className="mx-auto max-w-6xl px-4 py-6 lg:px-8 lg:py-8"><Outlet /></main>
       </div>
-      <Link to="/invoices/new" className="no-print fixed right-4 bottom-4 flex h-14 items-center gap-2 rounded-full bg-ink px-5 font-medium text-white shadow-lg lg:hidden">
+      <Link to="/invoices/new" className="no-print fixed right-4 bottom-4 flex h-14 items-center gap-2 rounded-full bg-brand px-5 font-semibold text-white shadow-float hover:bg-brand-hover lg:hidden">
         <Plus size={20} aria-hidden /> {lang === "hi" ? "नया चालान" : "New invoice"}
       </Link>
     </div>
