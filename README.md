@@ -3,7 +3,7 @@
 GST invoices for Indian freelancers and small businesses. Write one line in English, Hindi or Hinglish, check the draft, issue it, send it on WhatsApp, and get paid by UPI.
 
 <!-- Replace with your own links once deployed. Delete this line if you have none. -->
-**[Live demo](https://invoiceai-gst-invoicing.vercel.app)** · ![CI](https://github.com/shreyashchandak321-rgb/invoiceai-gst-invoicing/actions/workflows/ci.yml/badge.svg)
+**[Live demo](https://getinvoiceai.vercel.app)** · ![CI](https://github.com/shreyashchandak321-rgb/invoiceai-gst-invoicing/actions/workflows/ci.yml/badge.svg)
 
 | Dashboard | Issued invoice | Client's page in Hindi |
 |---|---|---|
