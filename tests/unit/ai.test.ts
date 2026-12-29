@@ -59,6 +59,15 @@ describe("AI model fallback", () => {
     expect(call.mock.calls.map(([model]) => model)).toEqual(["gemini-3.5-flash-lite", "gemini-3.8-flash"]);
   });
 
+  it.each(["AbortError", "TimeoutError"])("falls back to the secondary model on %s (attempt timeout)", async (name) => {
+    const call = vi.fn(async (model: string) => {
+      if (model === "gemini-3.8-flash") throw Object.assign(new Error("The operation was aborted"), { name });
+      return reply();
+    });
+    await expect(generateWithFallback(call, "gemini-3.8-flash", undefined)).resolves.toBe(reply());
+    expect(call.mock.calls.map(([model]) => model)).toEqual(["gemini-3.8-flash", "gemini-3.1-flash-lite"]);
+  });
+
   it("uses the configured fallback model", async () => {
     const call = vi.fn(async (model: string) => {
       if (model === "primary") throw providerError(503);
@@ -80,6 +89,16 @@ describe("AI model fallback", () => {
     });
     await expect(generateWithFallback(call, "gemini-3.5-flash-lite", undefined)).rejects.toThrow(`provider ${status}`);
     expect(call).toHaveBeenCalledTimes(1);
+  });
+
+  it("surfaces a clean error after exactly two attempts when both models time out", async () => {
+    const call = vi.fn(async (_model: string) => {
+      throw Object.assign(new Error("The operation timed out"), { name: "TimeoutError" });
+    });
+    const generate = () => generateWithFallback(call, "gemini-3.8-flash", undefined);
+    await expect(draftFromNote(generate, "Bill Acme 45k", defaults)).rejects.toThrow("The AI service isn't responding");
+    expect(call).toHaveBeenCalledTimes(2);
+    expect(call.mock.calls.map(([model]) => model)).toEqual(["gemini-3.8-flash", "gemini-3.1-flash-lite"]);
   });
 
   it("surfaces the error when the fallback model also fails", async () => {

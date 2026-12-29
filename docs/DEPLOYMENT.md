@@ -16,8 +16,9 @@ Enter these in **Vercel > your project > Settings > Environment Variables**. Nev
 | `GEMINI_API_KEY` | Google AI Studio > API keys | For AI drafting |
 | `CLERK_JWT_KEY` | Clerk > API keys > JWT public key | Optional. Checks sign-ins without a network call |
 | `GEMINI_MODEL` | Default `gemini-3.5-flash-lite` | Optional |
-| `GEMINI_FALLBACK_MODEL` | Default `gemini-3.8-flash`. Used when the primary model returns 500, 503 or 404 | Optional |
+| `GEMINI_FALLBACK_MODEL` | Default `gemini-3.8-flash`. Used when the primary model returns 500, 503 or 404, or times out | Optional |
 | `AI_DAILY_LIMIT` | AI drafts per user per day. Default `20` | Optional |
+| `AI_TIMEOUT_MS` | Timeout per AI model attempt in ms. Default `9000`, so primary + fallback fits the function limit | Optional |
 | `LOG_LEVEL` | Default `info` | Optional |
 
 Use separate databases and Clerk keys for Preview and Production.

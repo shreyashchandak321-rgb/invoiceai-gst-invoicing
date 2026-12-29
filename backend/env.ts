@@ -12,6 +12,8 @@ const schema = z.object({
   GEMINI_MODEL: z.preprocess((v) => v || undefined, z.string().default("gemini-3.5-flash-lite")),
   GEMINI_FALLBACK_MODEL: z.preprocess((v) => v || undefined, z.string().default("gemini-3.8-flash")),
   AI_DAILY_LIMIT: z.preprocess((v) => v || undefined, z.coerce.number().int().min(0).default(20)),
+  // Per model attempt. Primary + fallback must fit inside the serverless function limit.
+  AI_TIMEOUT_MS: z.preprocess((v) => v || undefined, z.coerce.number().int().min(1_000).max(25_000).default(9_000)),
   CRON_SECRET: optional,
   LOG_LEVEL: z.preprocess((v) => v || undefined, z.string().default("info")),
   // Set by Vercel itself when "Automatically expose System Environment Variables" is on.

@@ -50,10 +50,20 @@ export function fallbackModel(primary: string, configured: string | undefined): 
   return primary === "gemini-3.1-flash-lite" ? "gemini-3.8-flash" : "gemini-3.1-flash-lite";
 }
 
+/** AbortSignal.timeout rejects with TimeoutError; SDK/fetch layers may wrap it as AbortError. */
+export function isTimeoutError(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  if (err.name === "AbortError" || err.name === "TimeoutError") return true;
+  const cause = (err as { cause?: unknown }).cause;
+  if (cause instanceof Error && (cause.name === "AbortError" || cause.name === "TimeoutError")) return true;
+  const status = err instanceof ApiError ? err.status : 0;
+  return status === 0 && /abort|timed?\s*out/i.test(`${err.name} ${err.message}`);
+}
+
 /**
- * One call on the primary model; if Google reports it unavailable (500/503) or gone (404, retired
- * model), one call on the fallback model. Key, quota and bad-request errors won't fix themselves
- * on another model, so they surface immediately.
+ * One call on the primary model; if Google reports it unavailable (500/503), gone (404, retired
+ * model) or the attempt times out (abort), one call on the fallback model. Key, quota and
+ * bad-request errors won't fix themselves on another model, so they surface immediately.
  */
 export async function generateWithFallback(
   call: (model: string) => Promise<string>,
@@ -64,9 +74,10 @@ export async function generateWithFallback(
     return await call(primary);
   } catch (err) {
     const status = err instanceof ApiError ? err.status : 0;
-    if (!FALLBACK_STATUSES.has(status)) throw err;
+    const timeout = isTimeoutError(err);
+    if (!timeout && !FALLBACK_STATUSES.has(status)) throw err;
     const fallback = fallbackModel(primary, configuredFallback);
-    logger.warn({ from: primary, to: fallback, status }, "ai model fallback");
+    logger.warn({ from: primary, to: fallback, status, reason: timeout ? "timeout" : `status_${status}` }, "ai model fallback");
     return call(fallback);
   }
 }
@@ -77,6 +88,7 @@ export function geminiGenerate(env: Env): Generate | null {
   return (note, today) =>
     generateWithFallback(
       async (model) => {
+        const started = Date.now();
         const res = await ai.models.generateContent({
           model,
           contents: `Today is ${today}.\nNote:\n<note>\n${note.replaceAll("</note>", "")}\n</note>`,
@@ -85,10 +97,13 @@ export function geminiGenerate(env: Env): Generate | null {
             responseMimeType: "application/json",
             responseJsonSchema: z.toJSONSchema(modelOutput),
             maxOutputTokens: 4096,
-            abortSignal: AbortSignal.timeout(20_000),
+            abortSignal: AbortSignal.timeout(env.AI_TIMEOUT_MS),
           },
         });
-        logger.info({ model, tokens: res.usageMetadata?.totalTokenCount, finish: res.candidates?.[0]?.finishReason }, "ai call");
+        logger.info(
+          { model, durationMs: Date.now() - started, tokens: res.usageMetadata?.totalTokenCount, finish: res.candidates?.[0]?.finishReason },
+          "ai call",
+        );
         return res.text ?? "";
       },
       env.GEMINI_MODEL,
@@ -185,8 +200,8 @@ export async function draftFromNote(generate: Generate, note: string, defaults: 
       return toDraft(await generate(note, today), note, defaults, today);
     } catch (err) {
       const status = err instanceof ApiError ? err.status : err instanceof HttpError ? err.status : 0;
-      // One more try for a bad reply. Provider faults already tried the fallback model inside
-      // generate, and quota, key and timeout errors won't fix themselves.
+      // One more try for a bad reply. Provider faults and timeouts already tried the fallback
+      // model inside generate, and quota/key errors won't fix themselves.
       if (attempt < 2 && err instanceof HttpError && status >= 500) continue;
       if (err instanceof HttpError) throw err;
       logger.error({ status, name: (err as Error).name }, "ai provider failed");
